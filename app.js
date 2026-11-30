@@ -222,14 +222,6 @@ window.addEventListener('sakaw:nav-action', (event) => {
     }
     if (!desktop.matches && !filters.hidden) showFilters(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  } else if (action === 'filters') {
-    const nextOpen = filters.hidden;
-    showFilters(nextOpen);
-    if (nextOpen) {
-      const categories = filters.querySelector('details');
-      if (categories) categories.open = true;
-      $('catalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
   } else if (action === 'search') {
     search.scrollIntoView({ behavior: 'smooth', block: 'center' });
     search.focus({ preventScroll: true });
