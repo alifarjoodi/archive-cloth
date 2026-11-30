@@ -7,6 +7,7 @@
   const number = new Intl.NumberFormat('fa-IR');
   const priceNumber = new Intl.NumberFormat('fa-IR', { useGrouping: 'always' });
   const labels = window.SAKAW_LABELS || {};
+  const colorSwatches = window.SAKAW_COLOR_SWATCHES || { black: '#131319', white: '#f7f7fa', yellow: '#f9ce45', gray: '#a1a7b0', red: '#db5659' };
   const items = window.SAKAW_PRODUCTS || [];
   const byId = new Map(items.map((item) => [item.id, item]));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,17 +77,26 @@
   }
 
   // ——— وضعیت ———
+  function resolveColor(product, color) {
+    const valid = Array.isArray(product.colors) && product.colors.length ? product.colors : [product.color];
+    return valid.includes(color) ? color : product.color;
+  }
+
   function readCart() {
     try {
       const saved = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
       if (!Array.isArray(saved)) return [];
       return saved
         .filter((line) => line && byId.has(line.id))
-        .map((line) => ({
-          id: line.id,
-          size: String(line.size || byId.get(line.id).sizes[0]),
-          qty: clampQty(line.qty),
-        }));
+        .map((line) => {
+          const product = byId.get(line.id);
+          return {
+            id: line.id,
+            size: String(line.size || product.sizes[0]),
+            color: resolveColor(product, line.color),
+            qty: clampQty(line.qty),
+          };
+        });
     } catch { return []; }
   }
   let cart = readCart();
@@ -96,7 +106,7 @@
     window.dispatchEvent(new CustomEvent('sakaw:cart-change', { detail: { total: totals() } }));
   };
 
-  const keyOf = (line) => `${line.id}|${line.size}`;
+  const keyOf = (line) => `${line.id}|${line.size}|${line.color}`;
   const totals = () => ({
     qty: cart.reduce((sum, line) => sum + line.qty, 0),
     price: cart.reduce((sum, line) => sum + byId.get(line.id).price * line.qty, 0),
@@ -109,6 +119,11 @@
 
   function bumpFab() {
     if (!gsap || reduceMotion) return;
+    if (mobile.matches) {
+      const mobileBadge = document.querySelector('.mobile-nav-cart .cart-count');
+      pop(mobileBadge, 0.35);
+      return;
+    }
     const badge = fab.querySelector('.cart-count');
     gsap.fromTo(fab, { y: 0 }, { y: -5, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.inOut', clearProps: 'opacity,transform' });
     gsap.fromTo(fab.querySelector('.cart-fab-icon'), { rotate: -10 }, {
@@ -120,11 +135,15 @@
   function lineMarkup(line) {
     const product = byId.get(line.id);
     const last = line.qty === 1;
+    const colorLabel = labels[line.color] || line.color;
+    const swatch = colorSwatches[line.color] || '#888';
     return `<article class="cart-line" data-key="${keyOf(line)}">
       <img src="assets/${product.id}.webp" alt="" width="64" height="76">
       <div class="cart-line-info">
         <a class="cart-line-title" href="product.html?id=${product.id}" title="${product.title}">${product.title}</a>
-        <p class="cart-line-meta">${labels[product.audience] || ''} · سایز ${line.size}</p>
+        <p class="cart-line-meta">
+          <span class="cart-line-color"><i class="cart-color-dot" style="--swatch:${swatch}"></i>${colorLabel}</span> · سایز ${line.size}
+        </p>
         <div class="cart-line-bottom">
           <span class="qty" role="group" aria-label="تعداد ${product.title}">
             <button class="qty-btn" type="button" data-cart-dec aria-label="${last ? 'حذف' : 'کاهش تعداد'}">${icon(last ? 'trash' : 'minus')}</button>
@@ -164,7 +183,9 @@
 
   function setOpenState(open) {
     isOpen = open;
-    [fab, headerCart].forEach((element) => element?.setAttribute('aria-expanded', String(open)));
+    const mobileNav = document.querySelector('.mobile-navbar');
+    const mobileCartTriggers = document.querySelectorAll('[data-cart-open]');
+    [fab, headerCart, ...mobileCartTriggers].forEach((element) => element?.setAttribute('aria-expanded', String(open)));
     // جای اسکرول‌بار را نگه می‌داریم تا صفحه هنگام قفل‌شدن جابه‌جا نشود (در RTL اسکرول‌بار سمت چپ است)
     if (open) {
       const rootEl = document.documentElement;
@@ -175,7 +196,7 @@
     // در iOS قفل اسکرول فقط با overflow روی body جواب می‌دهد
     document.body.classList.toggle('cart-open', open);
     if (page) page.inert = open;
-    [fab, headerCart].forEach((element) => { if (element) element.inert = open; });
+    [fab, headerCart, mobileNav].forEach((element) => { if (element) element.inert = open; });
   }
 
   // کلیک روی لینک محصول در سبد، بدون بستن ناگهانی به صفحهٔ محصول می‌رود
@@ -248,8 +269,8 @@
 
   // ——— رویدادها ———
   document.addEventListener('click', (event) => {
-    // دکمهٔ شناور و دکمهٔ سبد در هدر، هر دو با aria-controls="cart" به کشو وصل‌اند
-    if (event.target.closest('.cart-fab, .header-cart')) {
+    // دکمهٔ شناور، دکمهٔ سبد در هدر و دکمهٔ سبد در نوار موبایل، همه با aria-controls="cart" به کشو وصل‌اند
+    if (event.target.closest('.cart-fab, .header-cart, [data-cart-open]')) {
       event.preventDefault();
       open();
     }
@@ -340,20 +361,21 @@
   if (mobile.addEventListener) mobile.addEventListener('change', onBreakpointChange);
   else mobile.addListener(onBreakpointChange);
 
-  // ——— افزودن از صفحهٔ جزئیات محصول ———
+  // ——— افزودن از صفحهٔ جزئیات محصول یا باکس خرید سریع ———
   window.addEventListener('sakaw:add-to-cart', (event) => {
-    const { id, size, qty = 1 } = event.detail || {};
+    const { id, size, color, qty = 1 } = event.detail || {};
     const product = byId.get(id);
     if (!product) return;
     const chosenSize = String(size ?? product.sizes[0]);
-    const existing = cart.find((line) => line.id === id && line.size === chosenSize);
+    const chosenColor = resolveColor(product, color);
+    const existing = cart.find((line) => line.id === id && line.size === chosenSize && line.color === chosenColor);
     if (existing) existing.qty = Math.min(99, existing.qty + clampQty(qty));
-    else cart.push({ id, size: chosenSize, qty: clampQty(qty) });
+    else cart.push({ id, size: chosenSize, color: chosenColor, qty: clampQty(qty) });
     save();
     render();
     bumpFab();
     open();
-    const activeLine = linesEl.querySelector(`[data-key="${keyOf({ id, size: chosenSize })}"]`);
+    const activeLine = linesEl.querySelector(`[data-key="${keyOf({ id, size: chosenSize, color: chosenColor })}"]`);
     pop(activeLine?.querySelector('.qty-value'), 0.4);
   });
 
