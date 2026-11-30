@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101624">
+  <title>آرشیو محصولات | SAKAW</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body id="top">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.2 4.2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.7 5.7a5.1 5.1 0 0 0-7.2 0L12 7.2l-1.5-1.5a5.1 5.1 0 0 0-7.2 7.2l1.5 1.5L12 21l7.2-6.6 1.5-1.5a5.1 5.1 0 0 0 0-7.2Z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h2m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="#top" dir="ltr" aria-label="ساکاو، ابتدای صفحه">SAKAW<span>.</span></a>
+      <nav class="site-nav" aria-label="منوی اصلی">
+        <a href="#top">صفحه اصلی</a>
+        <a href="#catalog" aria-current="page">محصولات</a>
+        <button type="button" id="categories-shortcut" aria-controls="filters">دسته‌بندی‌ها <svg><use href="#i-down"/></svg></button>
+      </nav>
+      <div class="header-tools">
+        <button class="icon-button" id="search-shortcut" type="button" aria-label="رفتن به جستجو"><svg><use href="#i-search"/></svg></button>
+        <button class="icon-button" id="favorites-only" type="button" aria-label="نمایش علاقه‌مندی‌ها" aria-pressed="false" title="علاقه‌مندی‌ها"><svg><use href="#i-heart"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro" aria-labelledby="page-title">
+      <nav class="breadcrumbs" aria-label="مسیر صفحه"><a href="#top">خانه</a><svg><use href="#i-left"/></svg><span aria-current="page">آرشیو</span></nav>
+      <div class="intro-text">
+        <div>
+          <h1 id="page-title">آرشیو محصولات</h1>
+          <p class="result-count" id="result-count" role="status">۶ محصول پیدا شد</p>
+        </div>
+        <div class="archive-mark" dir="ltr" aria-hidden="true"><span></span> THE PRODUCT ARCHIVE</div>
+      </div>
+      <form class="search-form" id="search-form" role="search">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="search" aria-label="جستجو در آرشیو محصولات" placeholder="جستجو در آرشیو محصولات… (نام محصول، دسته، برند)">
+        <button type="submit" class="primary">جستجو</button>
+      </form>
+    </section>
+
+    <section class="catalog" id="catalog" aria-label="فهرست محصولات">
+      <div class="toolbar">
+        <button class="filter-toggle" id="filter-toggle" type="button" aria-controls="filters" aria-expanded="false"><svg><use href="#i-filter"/></svg> فیلترها <svg class="chevron"><use href="#i-down"/></svg></button>
+        <div class="toolbar-options">
+          <label class="sort-control" for="sort-select"><span>مرتب‌سازی:</span><select id="sort-select" aria-label="مرتب‌سازی محصولات">
+            <option value="newest">جدیدترین</option>
+            <option value="popular">پربازدیدترین</option>
+            <option value="cheapest">ارزان‌ترین</option>
+            <option value="expensive">گران‌ترین</option>
+          </select></label>
+          <div class="view-buttons" role="group" aria-label="نوع نمایش">
+            <button class="icon-button" type="button" id="list-view" aria-label="نمایش فهرستی" aria-pressed="false" title="نمایش فهرستی"><svg><use href="#i-list"/></svg></button>
+            <button class="icon-button" type="button" id="grid-view" aria-label="نمایش شبکه‌ای" aria-pressed="true" title="نمایش شبکه‌ای"><svg><use href="#i-grid"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="catalog-layout">
+        <aside id="filters" aria-label="فیلتر محصولات" hidden>
+          <form class="filter-form" id="filter-form">
+            <section class="filter-panel">
+              <div class="panel-heading"><h2>فیلترها</h2><button type="reset" class="text-button">حذف همه</button></div>
+              <details class="categories" open>
+                <summary>دسته‌بندی <svg class="chevron"><use href="#i-down"/></svg></summary>
+                <div class="choices">
+                  <label><input type="checkbox" id="all-products" checked> همه محصولات</label>
+                  <label><input type="checkbox" name="audience" value="men"> مردان</label>
+                  <label><input type="checkbox" name="audience" value="women"> بانوان</label>
+                  <label><input type="checkbox" name="audience" value="kids"> کودکان</label>
+                  <label><input type="checkbox" name="type" value="hoodie"> هودی و سویشرت</label>
+                  <label><input type="checkbox" name="type" value="tee"> تیشرت</label>
+                </div>
+              </details>
+              <div class="price-filter">
+                <h3>قیمت <small>(تومان)</small></h3>
+                <div class="price-sliders" dir="ltr">
+                  <div class="price-track"></div>
+                  <input type="range" id="range-min" min="100000" max="500000" step="1000" value="100000" aria-label="اسلایدر حداقل قیمت">
+                  <input type="range" id="range-max" min="100000" max="500000" step="1000" value="500000" aria-label="اسلایدر حداکثر قیمت">
+                </div>
+                <output id="price-summary" for="price-min price-max"></output>
+                <div class="price-fields">
+                  <label><span>از</span><input type="number" id="price-min" min="100000" max="500000" value="100000" aria-label="حداقل قیمت به تومان"></label>
+                  <label><span>تا</span><input type="number" id="price-max" min="100000" max="500000" value="500000" aria-label="حداکثر قیمت به تومان"></label>
+                </div>
+              </div>
+            </section>
+
+            <section class="filter-panel" aria-labelledby="size-title">
+              <h3 id="size-title">سایز</h3>
+              <div class="size-options">
+                <label><input type="checkbox" name="size" value="S"><span>S</span></label>
+                <label><input type="checkbox" name="size" value="M"><span>M</span></label>
+                <label><input type="checkbox" name="size" value="L"><span>L</span></label>
+                <label><input type="checkbox" name="size" value="XXL"><span>XXL</span></label>
+                <label><input type="checkbox" name="size" value="Free"><span>Free</span></label>
+              </div>
+            </section>
+
+            <section class="filter-panel">
+              <h3 id="color-title">رنگ</h3>
+              <div class="color-options" role="group" aria-labelledby="color-title">
+                <label title="مشکی"><input type="checkbox" name="color" value="black" aria-label="مشکی"><span style="--swatch:#131319"></span></label>
+                <label title="سفید"><input type="checkbox" name="color" value="white" aria-label="سفید"><span style="--swatch:#f7f7fa"></span></label>
+                <label title="زرد"><input type="checkbox" name="color" value="yellow" aria-label="زرد"><span style="--swatch:#f9ce45"></span></label>
+                <label title="خاکستری"><input type="checkbox" name="color" value="gray" aria-label="خاکستری"><span style="--swatch:#a1a7b0"></span></label>
+                <label title="قرمز"><input type="checkbox" name="color" value="red" aria-label="قرمز"><span style="--swatch:#db5659"></span></label>
+              </div>
+              <div class="sidebar-sort" role="group" aria-labelledby="sort-title">
+                <h3 id="sort-title">مرتب‌سازی</h3>
+                <label><input type="radio" name="sort" value="newest" checked> جدیدترین</label>
+                <label><input type="radio" name="sort" value="popular"> پربازدیدترین</label>
+                <label><input type="radio" name="sort" value="cheapest"> ارزان‌ترین</label>
+                <label><input type="radio" name="sort" value="expensive"> گران‌ترین</label>
+              </div>
+              <button class="primary apply" type="submit">اعمال فیلتر</button>
+            </section>
+          </form>
+        </aside>
+
+        <div class="results">
+          <div class="product-grid" id="products"></div>
+          <div class="empty-state" id="empty" hidden>
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <h2>محصولی پیدا نشد</h2>
+            <p>عبارت جستجو یا فیلترهای انتخاب‌شده را تغییر دهید.</p>
+            <button type="button" class="primary" id="clear-results">نمایش همه محصولات</button>
+          </div>
+          <noscript>برای جستجو و مشاهده محصولات، جاوااسکریپت را فعال کنید.</noscript>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="container site-footer"><span>آرشیو محصولات ساکاو</span><a dir="ltr" href="#top">SAKAW<span>.</span></a></footer>
+</body>
+</html>
