@@ -56,6 +56,8 @@ h1, h2, h3, p { margin: 0; }
 .header-tools .icon-button:hover { background: var(--surface); }
 .header-tools .icon-button[aria-pressed="true"] { color: var(--orange-light); }
 .header-tools [aria-pressed="true"] svg { fill: currentColor; }
+.header-cart { position: relative; }
+.header-tools .header-cart .cart-count { top: -6px; right: -7px; min-width: 18px; height: 18px; font-size: .64rem; }
 .intro { padding-top: 36px; }
 .breadcrumbs { display: flex; align-items: center; gap: 7px; font-size: .82rem; color: var(--muted); }
 .breadcrumbs svg { width: 12px; height: 12px; }
@@ -169,12 +171,14 @@ summary svg { width: 15px; height: 15px; color: var(--muted); }
 }
 @media (max-width: 739px) {
   .container { width: calc(100% - 32px); }
+  .header-cart { display: none; }
   .header-inner { height: 58px; }
   .site-nav { gap: 14px; font-size: .8rem; }
   .site-nav a:first-child { display: none; }
   .wordmark { font-size: 23px; }
   .header-tools { gap: 0; }
   .header-tools .icon-button { width: 34px; }
+  .header-cart { display: none !important; }
   .intro { padding-top: 25px; }
   .intro-text { margin-bottom: 19px; }
   .archive-mark { display: none; }
@@ -242,9 +246,206 @@ summary svg { width: 15px; height: 15px; color: var(--muted); }
 .detail-features dd { margin: 0; font-weight: 700; }
 .related { margin-top: 52px; }
 .related > h2 { font-size: 1.4rem; font-weight: 850; margin-bottom: 18px; }
-.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px); padding: 11px 20px; border-radius: 10px; border: 1px solid #664633; background: var(--surface); color: var(--text); font-size: .88rem; font-weight: 700; box-shadow: 0 8px 24px #00000055; text-align: center; }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 90; max-width: calc(100% - 32px); padding: 11px 20px; border-radius: 10px; border: 1px solid #664633; background: var(--surface); color: var(--text); font-size: .88rem; font-weight: 700; box-shadow: 0 8px 24px #00000055; text-align: center; }
 @media (max-width: 739px) {
   .product-detail { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .detail-media { aspect-ratio: 1 / 1.05; }
   .detail-price .now { font-size: 1.3rem; }
+}
+
+/* ============ سبد خرید شناور + کشوی خرید ============
+   الگوی بصری برگرفته از shadcn/ui (Sheet / Dialog / Card / Badge / ToggleGroup)
+   با توکن‌های رنگ پروژه؛ انیمیشن‌ها با GSAP انجام می‌شوند (ui/cart.js). */
+:root {
+  /* توکن‌های هم‌راستا با شادکن (shadcn) با پالت ساکاو */
+  --cart-border: #33405a;
+  --cart-popover: #17202f;
+  --cart-overlay: #05080fb8;
+  --cart-ring: var(--orange-light);
+  --cart-destructive: #ff7d73;
+  --cart-radius: 16px;
+}
+html.cart-open, body.cart-open { overflow: hidden; }
+html.cart-open .page { filter: blur(7px); }
+.page { min-height: 100vh; }
+html.cart-open .page { padding-inline-end: var(--cart-gutter, 0px); }
+
+/* — دکمهٔ شناور پایین سمت چپ — */
+button.cart-fab {
+  position: fixed;
+  left: max(22px, env(safe-area-inset-left));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 65;
+  direction: rtl;
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 56px; padding: 0 16px 0 20px;
+  border: 0; border-radius: 999px;
+  background: linear-gradient(140deg, var(--orange-light) 0%, var(--orange) 62%);
+  color: #231408; font-size: .94rem; font-weight: 850;
+  box-shadow: 0 16px 34px #05081099, 0 0 0 1px #ffd7bb59 inset;
+  transition: opacity .22s ease, transform .22s ease;
+}
+html.cart-open button.cart-fab,
+body.cart-open button.cart-fab { opacity: 0; transform: translateY(10px) scale(.92); pointer-events: none; }
+button.cart-fab:hover { filter: brightness(1.07); }
+button.cart-fab:active { filter: brightness(.96); }
+.cart-fab-icon { position: relative; display: grid; place-items: center; }
+.cart-fab svg { width: 23px; height: 23px; stroke-width: 1.85; }
+.cart-count {
+  position: absolute; top: -9px; right: -11px;
+  min-width: 22px; height: 22px; padding: 0 5px;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background: #111827; color: var(--orange-light);
+  border: 1px solid #ffb98b66;
+  font-size: .72rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 8px #00000066;
+}
+.cart-count[hidden] { display: none !important; }
+
+/* — لایه‌ها — */
+.cart-root { position: fixed; inset: 0; z-index: 70; }
+.cart-overlay {
+  position: absolute; inset: 0;
+  background: var(--cart-overlay);
+  cursor: pointer;
+}
+
+/* — کشوی خرید: دسکتاپ سمت چپ صفحه — */
+.cart-sheet {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  display: flex; flex-direction: column;
+  width: min(410px, 100%);
+  background: linear-gradient(180deg, #192232 0%, var(--cart-popover) 100%);
+  border-right: 1px solid var(--cart-border);
+  border-radius: 0 var(--cart-radius) var(--cart-radius) 0;
+  box-shadow: 30px 0 70px #0000007a;
+  outline: none;
+}
+.cart-sheet:focus-visible { outline: 2px solid var(--cart-ring); outline-offset: -2px; }
+.cart-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 22px 20px 15px;
+  border-bottom: 1px solid var(--line);
+}
+.cart-head h2 { font-size: 1.22rem; font-weight: 850; letter-spacing: -.01em; }
+.cart-count-label { margin-top: 4px; color: var(--muted); font-size: .77rem; }
+.cart-close { width: 36px; height: 36px; border-color: transparent; background: transparent; }
+.cart-close:hover { background: var(--surface); }
+.cart-close svg { width: 18px; height: 18px; }
+
+.cart-body {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 16px 16px 18px;
+  scrollbar-width: thin; scrollbar-color: #3a465e transparent;
+}
+.cart-empty {
+  margin: auto; max-width: 264px; padding: 26px 8px;
+  display: grid; gap: 12px; justify-items: center;
+  text-align: center; color: var(--muted); font-size: .87rem; line-height: 1.85;
+}
+.cart-empty > svg { width: 40px; height: 40px; color: var(--orange); stroke-width: 1.4; }
+.cart-empty-link { display: inline-flex; margin-top: 4px; font-size: .82rem; padding: 9px 16px; border-radius: 8px; }
+
+.cart-lines { display: grid; gap: 11px; }
+.cart-line {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 11px;
+  padding: 10px; border: 1px solid var(--cart-border); border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 6px 16px #05080f26;
+}
+.cart-line img {
+  width: 64px; height: 76px; object-fit: cover; object-position: center 12%;
+  border-radius: 8px; background: var(--surface); display: block;
+}
+.cart-line-info { min-width: 0; padding-top: 1px; }
+.cart-line-title {
+  display: block; font-size: .87rem; font-weight: 750; line-height: 1.6;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cart-line-title:hover { color: var(--orange-light); }
+.cart-line-meta { margin-top: 2px; color: var(--muted); font-size: .72rem; }
+.cart-line-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
+.cart-line-price { color: var(--orange-light); font-size: .85rem; font-weight: 850; white-space: nowrap; }
+.cart-line-price small { color: var(--muted); font-size: .64rem; font-weight: 600; }
+.cart-line-remove {
+  align-self: start; width: 27px; height: 27px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 7px; background: transparent; color: var(--muted);
+}
+.cart-line-remove:hover { color: var(--cart-destructive); background: #ff6b6b1f; }
+.cart-line-remove svg { width: 14px; height: 14px; }
+
+/* استپر تعداد — الگوی Toggle Group در شادکن */
+.qty {
+  display: inline-flex; align-items: center; gap: 1px; padding: 2px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+}
+.qty-btn {
+  width: 26px; height: 26px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 6px; background: transparent; color: var(--muted);
+}
+.qty-btn:hover { background: var(--surface); color: var(--text); }
+.qty-btn svg { width: 13px; height: 13px; }
+.qty-value { min-width: 24px; text-align: center; font-size: .8rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+.cart-foot {
+  display: grid; gap: 9px;
+  padding: 14px 16px max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: #131b29e6;
+}
+.cart-total { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .86rem; }
+.cart-total strong { color: var(--text); font-size: 1.3rem; font-weight: 900; white-space: nowrap; }
+.cart-total strong small { margin-inline-start: 2px; color: var(--muted); font-size: .7rem; font-weight: 600; }
+.cart-note { color: var(--muted); font-size: .71rem; }
+.cart-checkout {
+  width: 100%; margin-top: 2px; padding: 12px 18px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: .93rem;
+}
+.cart-checkout svg { width: 18px; height: 18px; }
+
+@media (max-width: 739px) {
+  button.cart-fab {
+    left: max(14px, env(safe-area-inset-left));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 56px; height: 56px; padding: 0; justify-content: center;
+  }
+  .cart-fab-label { display: none; }
+  .cart-count { top: -8px; right: -9px; }
+
+  .cart-sheet {
+    top: 12px; right: 12px; bottom: 12px; left: 12px;
+    width: auto; height: fit-content; max-height: calc(100svh - 24px);
+    margin: auto;
+    border: 1px solid var(--cart-border);
+    border-radius: 18px;
+    box-shadow: 0 30px 90px #000000a8;
+  }
+  .cart-head { padding: 16px 16px 12px; }
+  .cart-head h2 { font-size: 1.12rem; }
+  .cart-close { width: 40px; height: 40px; }
+  .cart-body { padding: 12px 12px 14px; }
+  .cart-empty { padding: 18px 6px; }
+  .cart-foot { padding: 12px 14px 14px; }
+  .cart-note { display: none; }
+  .cart-total strong { font-size: 1.18rem; }
+  .cart-line img { height: 72px; }
+  .qty-btn { width: 30px; height: 30px; }
+  .qty-value { min-width: 26px; font-size: .85rem; }
+  .cart-line-price { font-size: .8rem; }
+  .cart-checkout { padding: 11px 16px; }
+}
+
+@media (max-width: 440px) {
+  .cart-line { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 9px; padding: 8px; }
+  .cart-line img { width: 58px; height: 68px; }
+  .cart-line-title { font-size: .82rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.cart-fab { transition: none; }
 }

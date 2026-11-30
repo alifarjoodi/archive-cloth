@@ -102,7 +102,7 @@ if (!item) {
       (sizeButtons.querySelector('.size-btn') || sizeButtons).focus();
       return;
     }
-    showToast(`${item.title} (سایز ${selectedSize}) به سبد خرید اضافه شد`);
+    window.dispatchEvent(new CustomEvent('sakaw:add-to-cart', { detail: { id: item.id, size: selectedSize } }));
   });
 
   $('detail-features').innerHTML = [
