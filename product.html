@@ -12,8 +12,9 @@
   <script src="ui/mobile-nav.js" defer></script>
   <script src="ui/quick-buy.js" defer></script>
   <script src="ui/cart.js" defer></script>
+  <script src="ui/buy-sheet.js" defer></script>
 </head>
-<body id="top">
+<body id="top" class="product-page">
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.2 4.2"/></symbol>
@@ -66,10 +67,12 @@
         <h1 id="product-title"></h1>
         <div class="detail-rating" id="detail-rating"></div>
 
-        <section class="detail-buy-box" id="detail-buy-box" aria-label="باکس خرید محصول">
+        <section class="detail-buy-box" id="detail-buy-box" aria-label="باکس خرید محصول" tabindex="-1">
+          <div class="buy-box-handle" aria-hidden="true"></div>
           <div class="buy-box-head">
             <span class="buy-box-title">انتخاب و خرید محصول</span>
             <span class="buy-box-stock">موجود در انبار</span>
+            <button class="icon-button buy-box-close" type="button" data-buy-sheet-close aria-label="بستن باکس خرید"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
           </div>
 
           <div class="detail-price">
