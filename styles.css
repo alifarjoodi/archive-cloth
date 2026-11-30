@@ -735,3 +735,127 @@ html.quick-buy-open .page { filter: blur(7px); }
   .mobile-navbar,
   .color-dot svg { transition: none; }
 }
+
+/* ============ باکس خرید محصول به‌صورت شیت ثابت در موبایل (product.html) ============
+   در عرض‌های موبایل (<= 739px) کل باکس خرید و قیمت به‌طور پیش‌فرض مخفی است و فقط
+   دکمهٔ «سبد خرید» همیشه بالای نوبار موبایل ثابت می‌ماند و با اسکرول جابه‌جا نمی‌شود.
+   با کلیک کاربر، باکس به‌صورت شیت باز می‌شود — الگوی shadcn (Dialog/Sheet) با
+   انیمیشن GSAP (ui/buy-sheet.js). در دسکتاپ هیچ تغییری نمی‌کند و باکس درون‌خطی می‌ماند. */
+.buy-cta,
+.buy-box-handle,
+.buy-box-close,
+.buy-sheet-overlay { display: none; }
+
+@media (max-width: 739px) {
+  /* جای کافی پایین صفحه تا محتوا زیر دکمهٔ ثابت و نوبار موبایل پنهان نشود */
+  body.product-page .page { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  body.product-page .page .toast { bottom: calc(142px + env(safe-area-inset-bottom)); }
+
+  /* — دکمهٔ ثابت «سبد خرید» چسبیده به بالای نوبار موبایل — */
+  body.product-page.buy-sheet-js .buy-cta {
+    display: inline-flex;
+    position: fixed;
+    inset-inline: 10px;
+    bottom: calc(70px + env(safe-area-inset-bottom)); /* دقیقاً بالای نوبار موبایل (≈۶۲px + safe-area) */
+    z-index: 66; /* بالای محتوا، زیر overlay کشوی خرید (70) و شیت خرید (67/68) */
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 54px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 16px;
+    direction: rtl;
+    background: linear-gradient(140deg, var(--orange-light) 0%, var(--orange) 62%);
+    color: #231408;
+    font-size: 1rem;
+    font-weight: 850;
+    letter-spacing: -.01em;
+    box-shadow: 0 14px 32px #05081099, 0 0 0 1px #ffd7bb59 inset;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity .22s ease, transform .22s ease;
+  }
+  body.product-page.buy-sheet-js .buy-cta svg { width: 22px; height: 22px; stroke-width: 1.9; }
+  body.product-page.buy-sheet-js .buy-cta:hover { filter: brightness(1.07); }
+  body.product-page.buy-sheet-js .buy-cta:active { transform: scale(.98); filter: brightness(.96); }
+  body.product-page.buy-sheet-js .buy-cta:focus-visible { outline: 2px solid var(--orange-light); outline-offset: 3px; }
+  /* هنگام باز بودن شیت خرید یا کشوی سبد، دکمهٔ ثابت پنهان می‌شود */
+  html.buy-sheet-open .buy-cta,
+  html.cart-open .buy-cta,
+  html.quick-buy-open .buy-cta {
+    opacity: 0;
+    transform: translateY(12px) scale(.96);
+    pointer-events: none;
+  }
+
+  /* — باکس خرید: در حالت عادی مخفی؛ هنگام باز شدن به‌صورت شیت پایین صفحه نمایش داده می‌شود — */
+  body.product-page.buy-sheet-js .detail-buy-box {
+    position: fixed;
+    z-index: 68;
+    inset-inline: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    margin: 0;
+    max-height: calc(100svh - 20px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 20px;
+    outline: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(28px) scale(.97);
+    pointer-events: none;
+  }
+  body.product-page.buy-sheet-js.buy-sheet-open .detail-buy-box {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+  }
+  body.product-page.buy-sheet-js .detail-buy-box:focus-visible { outline: 2px solid var(--cart-ring); outline-offset: -2px; }
+
+  /* دستگیرهٔ بالای شیت + دکمهٔ ضربدر (فقط موبایل داخل شیت دیده می‌شوند) */
+  body.product-page .buy-box-handle {
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: #42506b;
+    margin: 0 auto 12px;
+  }
+  body.product-page .buy-box-close {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    border-color: transparent;
+    background: transparent;
+  }
+  body.product-page .buy-box-close:hover { background: var(--surface); }
+  body.product-page .buy-box-close svg { width: 18px; height: 18px; }
+  /* عنوان … سپس موجودی و ضربدر در انتها */
+  body.product-page .buy-box-stock { margin-inline-start: auto; }
+
+  /* — لایهٔ تاریک پشت شیت — */
+  .buy-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 67;
+    background: var(--cart-overlay);
+    cursor: pointer;
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    transition: none;
+  }
+  body.product-page.buy-sheet-open .buy-sheet-overlay { opacity: 1; visibility: visible; }
+
+  /* هم‌تراز با الگوی قفل صفحه هنگام باز بودن کشوی سبد */
+  html.buy-sheet-open, body.buy-sheet-open { overflow: hidden; }
+  html.buy-sheet-open .page { filter: blur(7px); }
+  html.buy-sheet-open .mobile-navbar { filter: blur(7px); }
+  /* هنگام باز بودن شیت، اعلان (toast) بالای صفحه دیده می‌شود تا زیر شیت پنهان نشود */
+  html.buy-sheet-open .page .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
+}
+
+@media (max-width: 739px) and (prefers-reduced-motion: reduce) {
+  body.product-page .buy-cta { transition: none; }
+}
