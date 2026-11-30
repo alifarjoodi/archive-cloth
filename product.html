@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101624">
+  <title>جزئیات محصول | SAKAW</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="products.js" defer></script>
+  <script src="product.js" defer></script>
+</head>
+<body id="top">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.7 5.7a5.1 5.1 0 0 0-7.2 0L12 7.2l-1.5-1.5a5.1 5.1 0 0 0-7.2 7.2l1.5 1.5L12 21l7.2-6.6 1.5-1.5a5.1 5.1 0 0 0 0-7.2Z"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="index.html" dir="ltr" aria-label="ساکاو، بازگشت به آرشیو">SAKAW<span>.</span></a>
+      <nav class="site-nav" aria-label="منوی اصلی">
+        <a href="index.html">صفحه اصلی</a>
+        <a href="index.html#catalog" aria-current="page">محصولات</a>
+      </nav>
+      <div class="header-tools">
+        <a class="icon-button" href="index.html#catalog" aria-label="بازگشت به آرشیو محصولات" title="بازگشت به آرشیو"><svg><use href="#i-left"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro" aria-labelledby="page-title">
+      <nav class="breadcrumbs" aria-label="مسیر صفحه">
+        <a href="index.html">خانه</a><svg><use href="#i-left"/></svg>
+        <a href="index.html#catalog">آرشیو</a><svg><use href="#i-left"/></svg>
+        <span aria-current="page" id="crumb-title">جزئیات محصول</span>
+      </nav>
+    </section>
+
+    <section class="product-detail" id="product-detail" hidden aria-labelledby="product-title">
+      <div class="detail-media">
+        <img id="detail-image" alt="" width="520" height="580">
+        <span class="discount" id="detail-discount" dir="ltr"></span>
+        <button class="favorite detail-favorite" id="detail-favorite" type="button" aria-label="افزودن به علاقه‌مندی‌ها" aria-pressed="false"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
+      </div>
+
+      <div class="detail-info">
+        <p class="product-category" id="detail-category"></p>
+        <h1 id="product-title"></h1>
+        <div class="detail-rating" id="detail-rating"></div>
+
+        <div class="detail-price">
+          <strong class="now" id="detail-price"></strong>
+          <del id="detail-original"></del>
+          <span class="detail-savings" id="detail-savings"></span>
+        </div>
+
+        <p class="detail-description" id="detail-description"></p>
+
+        <div class="detail-option">
+          <h2>رنگ: <span id="detail-color"></span></h2>
+          <span class="detail-swatch" id="detail-swatch" aria-hidden="true"></span>
+        </div>
+
+        <fieldset class="detail-option size-picker">
+          <legend>سایز</legend>
+          <div class="size-buttons" id="size-buttons" role="group" aria-label="انتخاب سایز"></div>
+        </fieldset>
+
+        <div class="detail-actions">
+          <button class="primary add-to-cart" id="add-to-cart" type="button"><svg aria-hidden="true"><use href="#i-bag"/></svg> افزودن به سبد خرید</button>
+          <a class="secondary back-link" href="index.html#catalog">بازگشت به آرشیو</a>
+        </div>
+
+        <dl class="detail-features" id="detail-features"></dl>
+      </div>
+    </section>
+
+    <section class="empty-state" id="not-found" hidden>
+      <h2>محصولی پیدا نشد</h2>
+      <p>ممکن است لینک اشتباه باشد یا محصول از آرشیو حذف شده باشد.</p>
+      <a class="primary" href="index.html#catalog">بازگشت به آرشیو محصولات</a>
+    </section>
+
+    <section class="related" id="related" hidden aria-labelledby="related-title">
+      <h2 id="related-title">محصولات مرتبط</h2>
+      <div class="product-grid" id="related-grid"></div>
+    </section>
+  </main>
+
+  <footer class="container site-footer"><span>آرشیو محصولات ساکاو</span><a dir="ltr" href="index.html">SAKAW<span>.</span></a></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

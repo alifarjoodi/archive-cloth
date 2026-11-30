@@ -1,13 +1,5 @@
-const items = [
-  { id: 'smile', title: 'تیشرت زرد طرح اسمایلی', audience: 'women', type: 'tee', color: 'yellow', sizes: ['S', 'M', 'L'], price: 126500, original: 149000, discount: 15, score: '4.6', reviews: 89 },
-  { id: 'hoodie', title: 'هودی مشکی کلاه‌دار', audience: 'men', type: 'hoodie', color: 'black', sizes: ['M', 'L', 'XXL'], price: 320000, original: 400000, discount: 20, score: '4.8', reviews: 122 },
-  { id: 'basic', title: 'تیشرت سفید بیسیک', audience: 'men', type: 'tee', color: 'white', sizes: ['S', 'M', 'L', 'XXL'], price: 134100, original: 149000, discount: 10, score: '4.9', reviews: 201 },
-  { id: 'oversize', title: 'تیشرت ذغالی اورسایز', audience: 'women', type: 'tee', color: 'gray', sizes: ['M', 'L', 'Free'], price: 149000, original: 175000, discount: 15, score: '4.5', reviews: 76 },
-  { id: 'graphic', title: 'تیشرت مشکی گرافیکی', audience: 'men', type: 'tee', color: 'black', sizes: ['M', 'L', 'XXL'], price: 178000, original: 237000, discount: 25, score: '4.8', reviews: 112 },
-  { id: 'kids', title: 'هودی قرمز بچگانه', audience: 'kids', type: 'hoodie', color: 'red', sizes: ['S', 'M'], price: 210000, original: 280000, discount: 25, score: '4.7', reviews: 53 },
-];
-
-const labels = { men: 'مردان', women: 'بانوان', kids: 'کودکان', hoodie: 'هودی و سویشرت', tee: 'تیشرت', yellow: 'زرد', black: 'مشکی', white: 'سفید', gray: 'خاکستری', red: 'قرمز' };
+const items = window.SAKAW_PRODUCTS || [];
+const labels = window.SAKAW_LABELS || {};
 const $ = (id) => document.getElementById(id);
 const form = $('filter-form');
 const search = $('search');
@@ -62,19 +54,21 @@ function icon(name) {
 function card(item) {
   const saved = favorites.has(item.id);
   return `<article class="product-card">
-    <div class="product-media">
-      <img src="assets/${item.id}.webp" alt="${item.title}" width="176" height="226">
-      <span class="discount" dir="ltr">${number.format(item.discount)}٪</span>
-      <button class="favorite" type="button" data-item="${item.id}" aria-label="علاقه‌مندی: ${item.title}" aria-pressed="${saved}">${icon('heart')}</button>
-    </div>
-    <div class="product-info">
-      <p class="product-category">${labels[item.audience]}</p>
-      <h2>${item.title}</h2>
-      <div class="product-meta">
-        <div class="product-prices"><strong class="now">${number.format(item.price)} <small>تومان</small></strong><del>${number.format(item.original)}</del></div>
-        <div class="rating" aria-label="امتیاز ${number.format(Number(item.score))} از ۵، ${number.format(item.reviews)} نظر">${icon('star')}${number.format(Number(item.score))}<span>(${number.format(item.reviews)})</span></div>
+    <a class="product-link" href="product.html?id=${item.id}" aria-label="مشاهدهٔ ${item.title}">
+      <div class="product-media">
+        <img src="assets/${item.id}.webp" alt="${item.title}" width="176" height="226">
+        <span class="discount" dir="ltr">${number.format(item.discount)}٪</span>
       </div>
-    </div>
+      <div class="product-info">
+        <p class="product-category">${labels[item.audience]}</p>
+        <h2>${item.title}</h2>
+        <div class="product-meta">
+          <div class="product-prices"><strong class="now">${number.format(item.price)} <small>تومان</small></strong><del>${number.format(item.original)}</del></div>
+          <div class="rating" aria-label="امتیاز ${number.format(Number(item.score))} از ۵، ${number.format(item.reviews)} نظر">${icon('star')}${number.format(Number(item.score))}<span>(${number.format(item.reviews)})</span></div>
+        </div>
+      </div>
+    </a>
+    <button class="favorite" type="button" data-item="${item.id}" aria-label="علاقه‌مندی: ${item.title}" aria-pressed="${saved}">${icon('heart')}</button>
   </article>`;
 }
 
