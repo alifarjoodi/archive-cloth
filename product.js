@@ -99,7 +99,24 @@ if (!item) {
       btn.setAttribute('aria-pressed', String(btn.dataset.color === selectedColor));
     });
     renderFeatures();
+    // همگام‌سازی با نوار خرید موبایل (قیمت/رنگ/سبد) و نوار رنگ بالای سبد
+    window.dispatchEvent(new CustomEvent('sakaw:color-change', {
+      detail: {
+        color: selectedColor,
+        label: labels[selectedColor] || selectedColor,
+        swatch: colorSwatches[selectedColor] || '#888',
+      },
+    }));
   };
+
+  // انتخاب رنگ از نوار رنگ بالای سبد خرید موبایل (آیکون فلش)
+  window.addEventListener('sakaw:select-color', (event) => {
+    const next = event.detail && event.detail.color;
+    if (!next || !availableColors.includes(next)) return;
+    if (next === selectedColor) return;
+    selectedColor = next;
+    syncColor(false);
+  });
 
   colorButtons.innerHTML = availableColors.map((color) => {
     const label = labels[color] || color;
