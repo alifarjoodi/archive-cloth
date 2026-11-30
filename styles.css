@@ -311,8 +311,6 @@ summary svg { width: 15px; height: 15px; color: var(--muted); }
 .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .add-to-cart { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 26px; font-size: .95rem; flex: 1 1 auto; }
 .add-to-cart svg { width: 19px; height: 19px; }
-.secondary { display: inline-flex; align-items: center; justify-content: center; padding: 12px 22px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-weight: 700; }
-.secondary:hover { background: var(--surface); }
 .detail-features { margin-top: 24px; border-top: 1px solid var(--line); }
 .detail-features > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: .88rem; }
 .detail-features dt { color: var(--muted); }
@@ -327,7 +325,6 @@ summary svg { width: 15px; height: 15px; color: var(--muted); }
   .detail-price .now { font-size: 1.32rem; }
   .detail-actions { flex-direction: column; }
   .add-to-cart { width: 100%; min-height: 48px; }
-  .detail-actions .back-link { width: 100%; padding: 10px 16px; font-size: .86rem; }
   .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 

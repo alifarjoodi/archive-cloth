@@ -45,7 +45,7 @@
         </fieldset>
 
         <fieldset class="detail-option size-picker quick-buy-section" data-qb-size-picker>
-          <legend>انتخاب سایز: <span class="option-value" data-qb-size-label>انتخاب کنید</span></legend>
+          <legend>انتخاب سایز: <span class="option-value" data-qb-size-label></span></legend>
           <div class="size-buttons" data-qb-sizes role="group" aria-label="انتخاب سایز"></div>
           <p class="quick-buy-hint" data-qb-hint hidden>لطفاً ابتدا سایز مورد نظر را انتخاب کنید.</p>
         </fieldset>
@@ -123,7 +123,7 @@
       </button>`;
     }).join('');
 
-    sizeLabelEl.textContent = 'انتخاب کنید';
+    sizeLabelEl.textContent = '';
     hintEl.hidden = true;
     sizePickerEl.classList.remove('needs-selection');
     sizesEl.innerHTML = product.sizes.map((size) => `<button type="button" class="size-btn" data-size="${size}" aria-pressed="false">${size}</button>`).join('');
@@ -177,6 +177,7 @@
     if (!btn) return;
     selectedColor = btn.dataset.color;
     colorLabelEl.textContent = labels[selectedColor] || selectedColor;
+    colorLabelEl.hidden = true;
     colorsEl.querySelectorAll('.color-btn').forEach((el) => el.setAttribute('aria-pressed', String(el === btn)));
   });
 

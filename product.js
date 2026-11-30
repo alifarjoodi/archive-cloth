@@ -91,8 +91,10 @@ if (!item) {
     ].map(([term, value]) => `<div><dt>${term}</dt><dd>${value}</dd></div>`).join('');
   };
 
-  const syncColor = () => {
-    $('detail-color').textContent = labels[selectedColor] || selectedColor;
+  const colorLabel = $('detail-color');
+  const syncColor = (announce = true) => {
+    colorLabel.textContent = labels[selectedColor] || selectedColor;
+    colorLabel.hidden = !announce;
     colorButtons.querySelectorAll('.color-btn').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.color === selectedColor));
     });
@@ -112,7 +114,7 @@ if (!item) {
     const button = event.target.closest('.color-btn');
     if (!button) return;
     selectedColor = button.dataset.color;
-    syncColor();
+    syncColor(false);
   });
 
   const sizeButtons = $('size-buttons');
