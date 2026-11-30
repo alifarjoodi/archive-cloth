@@ -3,9 +3,10 @@
    - نوار خرید چسبیده به بالای نوبار موبایل: باکس قیمت (راست، بزرگ‌تر)،
      دکمهٔ انتخاب رنگ (وسط) و دکمهٔ «سبد خرید» (چپ، بزرگ‌تر).
    - آیکون تغییر رنگ شناور (فلش) حذف شده است؛ با کلیک روی رنگ انتخابی در نوار خرید،
-     «نوار بالای رنگ» از بالای صفحه باز می‌شود و رنگ‌های محصول را نشان می‌دهد.
+     «نوار انتخاب رنگ» دقیقاً بالای همان نوار خرید (بالای باکس قیمت و سبد خرید) باز
+     و با کلیک دوباره بسته می‌شود؛ با اسکرول کردن صفحه هم مخفی می‌شود.
    - با کلیک روی «سبد خرید»، باکس خرید (قیمت + رنگ + سایز + خرید) به‌صورت شیت باز می‌شود.
-   الگوی کامپوننت‌ها از shadcn/ui (Dialog/Sheet از بالا و پایین) و انیمیشن‌ها با GSAP؛
+   الگوی کامپوننت‌ها از shadcn/ui (Popover/Dialog/Sheet) و انیمیشن‌ها با GSAP؛
    دسکتاپ دست‌نخورده می‌ماند. */
 (() => {
   'use strict';
@@ -224,23 +225,26 @@
       .to(buyBox, { y: 44, scale: 0.96, opacity: 0, duration: 0.26, ease: 'power3.in' }, 0);
   }
 
-  // ——— نوار بالای رنگ (Sheet از بالا به سبک shadcn/ui) ———
-  // با کلیک روی رنگ انتخابی در نوار خرید باز می‌شود و از بالای صفحه سُر می‌خورد.
+  // ——— نوار انتخاب رنگ بالای نوار خرید (Popover/Sheet به سبک shadcn/ui) ———
+  // با کلیک روی دکمهٔ رنگ در نوار خرید باز/بسته می‌شود، درست بالای باکس قیمت و
+  // دکمهٔ سبد خرید قرار می‌گیرد و با اسکرول کردن صفحه مخفی می‌شود.
   function setColorBarOpen(open, { animate = true } = {}) {
     if (isColorBarOpen === open) return;
     isColorBarOpen = open;
     colorBtn.setAttribute('aria-expanded', String(open));
     document.documentElement.classList.toggle('buy-colors-open', open);
     document.body.classList.toggle('buy-colors-open', open);
-    if (!isOpen) colorBar.inert = !open;
+    if (!isOpen) colorBar.inert = !open; // نوار بسته نباید فوکوس‌پذیر باشد
+    if (open) watchScroll();
+    else unwatchScroll();
 
     colorBarTimeline?.kill();
     if (open) {
       colorBar.hidden = false;
       clearArtifacts(colorBar);
       if (!hasGSAP || reduceMotion || !animate) return;
-      colorBarTimeline = gsap.fromTo(colorBar, { yPercent: -104, opacity: 0 }, {
-        yPercent: 0, opacity: 1, duration: 0.42, ease: 'power3.out', clearProps: 'opacity,transform',
+      colorBarTimeline = gsap.fromTo(colorBar, { y: 18, scale: 0.97, opacity: 0 }, {
+        y: 0, scale: 1, opacity: 1, duration: 0.34, ease: 'power3.out', clearProps: 'opacity,transform',
       });
       return;
     }
@@ -256,12 +260,34 @@
           clearArtifacts(colorBar);
         }
       },
-    }).to(colorBar, { yPercent: -104, opacity: 0, duration: 0.28, ease: 'power2.in', clearProps: 'opacity,transform' });
+    }).to(colorBar, { y: 14, scale: 0.97, opacity: 0, duration: 0.24, ease: 'power2.in', clearProps: 'opacity,transform' });
   }
 
   function closeColorBar({ animate = true } = {}) {
     if (!isColorBarOpen) return;
     setColorBarOpen(false, { animate });
+  }
+
+  // با اسکرول صفحه، نوار رنگ مخفی (بسته) می‌شود.
+  // اسکرول افقی داخل خود نوار (برای دیدن رنگ‌های بیشتر) آن را نمی‌بندد.
+  function hideColorBarOnScroll(event) {
+    if (!isColorBarOpen) return;
+    const fixed = event && event.currentTarget === window; // رویداد scroll یعنی صفحه اسکرول شده
+    const target = event && event.target;
+    if (!fixed && target && target.nodeType === 1 && colorBar.contains(target)) return;
+    closeColorBar();
+  }
+
+  function watchScroll() {
+    window.addEventListener('scroll', hideColorBarOnScroll, { passive: true });
+    window.addEventListener('wheel', hideColorBarOnScroll, { passive: true });
+    window.addEventListener('touchmove', hideColorBarOnScroll, { passive: true });
+  }
+
+  function unwatchScroll() {
+    window.removeEventListener('scroll', hideColorBarOnScroll);
+    window.removeEventListener('wheel', hideColorBarOnScroll);
+    window.removeEventListener('touchmove', hideColorBarOnScroll);
   }
 
   function toggleColorBar() {
