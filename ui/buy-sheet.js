@@ -1,11 +1,12 @@
 /* باکس خرید محصول به‌صورت شیت ثابت در موبایل (product.html)
    فقط در عرض‌های موبایل (<= 739px):
-   - نوار خرید چسبیده به بالای نوبار موبایل: قیمت سمت راست، رنگ انتخابی وسط،
-     دکمهٔ کوچک «سبد خرید» سمت چپ.
-   - بالای نوار، سمت راست، آیکون فلش با رنگ‌های محصول؛ با کلیک روی آن
-     نوار رنگ بالای سبد خرید باز می‌شود و رنگ‌های محصول را نشان می‌دهد.
+   - نوار خرید چسبیده به بالای نوبار موبایل: باکس قیمت (راست، بزرگ‌تر)،
+     دکمهٔ انتخاب رنگ (وسط) و دکمهٔ «سبد خرید» (چپ، بزرگ‌تر).
+   - آیکون تغییر رنگ شناور (فلش) حذف شده است؛ با کلیک روی رنگ انتخابی در نوار خرید،
+     «نوار بالای رنگ» از بالای صفحه باز می‌شود و رنگ‌های محصول را نشان می‌دهد.
    - با کلیک روی «سبد خرید»، باکس خرید (قیمت + رنگ + سایز + خرید) به‌صورت شیت باز می‌شود.
-   الگوی کامپوننت‌ها از shadcn/ui (Dialog/Sheet) و انیمیشن‌ها با GSAP؛ دسکتاپ دست‌نخورده می‌ماند. */
+   الگوی کامپوننت‌ها از shadcn/ui (Dialog/Sheet از بالا و پایین) و انیمیشن‌ها با GSAP؛
+   دسکتاپ دست‌نخورده می‌ماند. */
 (() => {
   'use strict';
 
@@ -27,8 +28,8 @@
 
   const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
-  // ——— نوار خرید ثابت + آیکون فلش + نوار رنگ بالای سبد ———
-  // ترتیب در RTL: قیمت (راست) | رنگ انتخابی (وسط) | سبد خرید (چپ)
+  // ——— نوار خرید ثابت + دکمهٔ رنگ + نوار بالای رنگ ———
+  // ترتیب در RTL: باکس قیمت (راست) | دکمهٔ رنگ (وسط) | سبد خرید (چپ)
   document.body.insertAdjacentHTML('beforeend', `
     <div class="buy-sheet-overlay" data-buy-sheet-close hidden></div>
     <div class="buy-bar" role="region" aria-label="نوار خرید محصول">
@@ -36,21 +37,22 @@
         <strong class="buy-bar-now" data-buy-price></strong>
         <del data-buy-original></del>
       </div>
-      <div class="buy-bar-color" data-buy-color aria-live="polite">
+      <button class="buy-bar-color" type="button" data-buy-color aria-haspopup="true" aria-controls="buy-color-bar" aria-expanded="false" aria-label="تغییر رنگ محصول">
         <span class="buy-bar-dot" data-buy-dot aria-hidden="true"></span>
         <span class="buy-bar-color-label" data-buy-color-label></span>
-      </div>
+        ${icon('chevron')}
+      </button>
       <button class="buy-bar-cart" type="button" aria-haspopup="dialog" aria-controls="detail-buy-box" aria-expanded="false">
         ${icon('bag')}
         <span>سبد خرید</span>
       </button>
     </div>
-    <button class="buy-color-fab" type="button" aria-haspopup="true" aria-controls="buy-color-strip" aria-expanded="false" aria-label="نمایش رنگ‌های محصول">
-      <span class="buy-color-fab-icon">${icon('flash')}</span>
-      <span class="buy-color-fab-dots" data-buy-fab-dots aria-hidden="true"></span>
-    </button>
-    <div class="buy-color-strip" id="buy-color-strip" role="group" aria-label="رنگ‌های محصول" hidden>
-      <div class="buy-color-strip-inner" data-buy-strip></div>
+    <div class="buy-color-bar" id="buy-color-bar" role="group" aria-label="رنگ‌های محصول" hidden>
+      <div class="buy-color-bar-head">
+        <span class="buy-color-bar-title">انتخاب رنگ</span>
+        <button class="icon-button buy-color-bar-close" type="button" data-buy-color-close aria-label="بستن نوار رنگ">${icon('x')}</button>
+      </div>
+      <div class="buy-color-bar-inner" data-buy-color-list></div>
     </div>`);
 
   const overlay = document.querySelector('.buy-sheet-overlay');
@@ -58,14 +60,15 @@
   const cartBtn = bar.querySelector('.buy-bar-cart');
   const priceEl = bar.querySelector('[data-buy-price]');
   const originalEl = bar.querySelector('[data-buy-original]');
+  const colorBtn = bar.querySelector('.buy-bar-color');
   const dotEl = bar.querySelector('[data-buy-dot]');
   const colorLabelEl = bar.querySelector('[data-buy-color-label]');
-  const fab = document.querySelector('.buy-color-fab');
-  const fabDots = fab.querySelector('[data-buy-fab-dots]');
-  const strip = document.getElementById('buy-color-strip');
-  const stripInner = strip.querySelector('[data-buy-strip]');
+  const chevronEl = colorBtn.querySelector('svg:last-child');
+  if (chevronEl) chevronEl.classList.add('buy-bar-chevron');
+  const colorBar = document.getElementById('buy-color-bar');
+  const colorList = colorBar.querySelector('[data-buy-color-list]');
   const mobileNav = () => document.querySelector('.mobile-navbar');
-  strip.inert = true; // نوار رنگ در ابتدا بسته است
+  colorBar.inert = true; // نوار بالای رنگ در ابتدا بسته است
 
   // قیمت نوار از باکس خرید خوانده می‌شود (product.js قبل از این اجرا شده است)
   const priceSource = document.getElementById('detail-price');
@@ -89,15 +92,12 @@
     };
   });
 
-  // دایره‌های کوچک رنگ داخل آیکون فلش (همهٔ رنگ‌های محصول)
-  fabDots.innerHTML = colors.map((c) => `<i style="--swatch:${c.swatch}" data-fab-color="${c.color}"></i>`).join('');
-
-  // نوار رنگ بالای سبد خرید: همهٔ رنگ‌ها به‌صورت قابل انتخاب
-  stripInner.innerHTML = colors.map((c) => `
-    <button type="button" class="buy-strip-btn" data-strip-color="${c.color}" data-tone="${c.tone}"
+  // نوار بالای رنگ: همهٔ رنگ‌ها به‌صورت قابل انتخاب
+  colorList.innerHTML = colors.map((c) => `
+    <button type="button" class="buy-color-chip" data-chip-color="${c.color}" data-tone="${c.tone}"
       aria-pressed="${c.selected}" aria-label="رنگ ${c.label}" title="${c.label}">
-      <span class="buy-strip-dot" style="--swatch:${c.swatch}">${icon('check')}</span>
-      <span class="buy-strip-name">${c.label}</span>
+      <span class="buy-color-chip-dot" style="--swatch:${c.swatch}">${icon('check')}</span>
+      <span class="buy-color-chip-name">${c.label}</span>
     </button>`).join('');
 
   let selectedColor = (colors.find((c) => c.selected) || colors[0] || {}).color || null;
@@ -106,13 +106,13 @@
     if (!color) return;
     selectedColor = color;
     if (swatch) dotEl.style.setProperty('--swatch', swatch);
-    if (label) colorLabelEl.textContent = label;
-    // وضعیت انتخاب در نوار رنگ و دایره‌های فلش
-    stripInner.querySelectorAll('.buy-strip-btn').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.stripColor === color));
-    });
-    fabDots.querySelectorAll('[data-fab-color]').forEach((dot) => {
-      dot.classList.toggle('is-selected', dot.dataset.fabColor === color);
+    if (label) {
+      colorLabelEl.textContent = label;
+      colorBtn.setAttribute('aria-label', `تغییر رنگ محصول (رنگ فعلی: ${label})`);
+    }
+    // وضعیت انتخاب در نوار بالای رنگ
+    colorList.querySelectorAll('.buy-color-chip').forEach((chip) => {
+      chip.setAttribute('aria-pressed', String(chip.dataset.chipColor === color));
     });
   }
 
@@ -126,22 +126,23 @@
     if (color) syncBarColor(color, label, swatch);
   });
 
-  // انتخاب رنگ از نوار بالای سبد -> باکس خرید (product.js)
-  stripInner.addEventListener('click', (event) => {
-    const btn = event.target.closest('.buy-strip-btn');
-    if (!btn) return;
-    const color = btn.dataset.stripColor;
+  // انتخاب رنگ از نوار بالا -> باکس خرید (product.js) و بستن نوار
+  colorList.addEventListener('click', (event) => {
+    const chip = event.target.closest('.buy-color-chip');
+    if (!chip) return;
+    const color = chip.dataset.chipColor;
     const found = colors.find((c) => c.color === color);
     if (found) syncBarColor(found.color, found.label, found.swatch);
     window.dispatchEvent(new CustomEvent('sakaw:select-color', { detail: { color } }));
+    closeColorBar(); // پس از انتخاب، نوار بالا بسته می‌شود
   });
 
   // ——— وضعیت شیت خرید ———
   let isOpen = false;
-  let isStripOpen = false;
+  let isColorBarOpen = false;
   let lastFocus = null;
   let timeline = null;
-  let stripTimeline = null;
+  let colorBarTimeline = null;
   let generation = 0; // جلوگیری از تداخل انیمیشن بستنِ نیمه‌کاره با باز شدن دوباره
 
   const clearArtifacts = (el) => {
@@ -164,8 +165,7 @@
       if (page) page.inert = true;
       if (nav) nav.inert = true;
       bar.inert = true;
-      fab.inert = true;
-      strip.inert = true;
+      colorBar.inert = true;
       return;
     }
     // قفل اسکرول/اینرت صفحه فقط وقتی کشوی سبد یا باکس خرید سریع باز نیست آزاد می‌شود
@@ -174,8 +174,7 @@
     if (page) page.inert = locked;
     if (nav) nav.inert = locked;
     bar.inert = false;
-    fab.inert = false;
-    strip.inert = !isStripOpen; // نوار رنگِ بسته نباید فوکوس‌پذیر باشد
+    colorBar.inert = !isColorBarOpen; // نوار بالای رنگِ بسته نباید فوکوس‌پذیر باشد
   }
 
   function animateOpen() {
@@ -204,7 +203,7 @@
     if (isOpen || !mobile.matches || productDetail.hidden) return;
     generation += 1;
     lastFocus = document.activeElement;
-    closeStrip({ animate: false });
+    closeColorBar({ animate: false });
     overlay.hidden = false;
     [buyBox, overlay].forEach(clearArtifacts);
     setOpenState(true);
@@ -225,58 +224,62 @@
       .to(buyBox, { y: 44, scale: 0.96, opacity: 0, duration: 0.26, ease: 'power3.in' }, 0);
   }
 
-  // ——— نوار رنگ بالای سبد خرید (آیکون فلش) ———
-  function setStripOpen(open, { animate = true } = {}) {
-    if (isStripOpen === open) return;
-    isStripOpen = open;
-    fab.setAttribute('aria-expanded', String(open));
+  // ——— نوار بالای رنگ (Sheet از بالا به سبک shadcn/ui) ———
+  // با کلیک روی رنگ انتخابی در نوار خرید باز می‌شود و از بالای صفحه سُر می‌خورد.
+  function setColorBarOpen(open, { animate = true } = {}) {
+    if (isColorBarOpen === open) return;
+    isColorBarOpen = open;
+    colorBtn.setAttribute('aria-expanded', String(open));
     document.documentElement.classList.toggle('buy-colors-open', open);
     document.body.classList.toggle('buy-colors-open', open);
-    if (!isOpen) strip.inert = !open;
+    if (!isOpen) colorBar.inert = !open;
 
-    stripTimeline?.kill();
+    colorBarTimeline?.kill();
     if (open) {
-      strip.hidden = false;
-      [strip].forEach(clearArtifacts);
+      colorBar.hidden = false;
+      clearArtifacts(colorBar);
       if (!hasGSAP || reduceMotion || !animate) return;
-      stripTimeline = gsap.timeline()
-        .fromTo(strip, { y: 14, opacity: 0, scale: 0.98 }, {
-          y: 0, opacity: 1, scale: 1, duration: 0.32, ease: 'power3.out', clearProps: 'opacity,transform',
-        });
+      colorBarTimeline = gsap.fromTo(colorBar, { yPercent: -104, opacity: 0 }, {
+        yPercent: 0, opacity: 1, duration: 0.42, ease: 'power3.out', clearProps: 'opacity,transform',
+      });
       return;
     }
     if (!hasGSAP || reduceMotion || !animate) {
-      strip.hidden = true;
-      clearArtifacts(strip);
+      colorBar.hidden = true;
+      clearArtifacts(colorBar);
       return;
     }
-    stripTimeline = gsap.timeline({
+    colorBarTimeline = gsap.timeline({
       onComplete: () => {
-        if (!isStripOpen) {
-          strip.hidden = true;
-          clearArtifacts(strip);
+        if (!isColorBarOpen) {
+          colorBar.hidden = true;
+          clearArtifacts(colorBar);
         }
       },
-    }).to(strip, { y: 12, opacity: 0, scale: 0.98, duration: 0.2, ease: 'power2.in', clearProps: 'opacity,transform' });
+    }).to(colorBar, { yPercent: -104, opacity: 0, duration: 0.28, ease: 'power2.in', clearProps: 'opacity,transform' });
   }
 
-  function closeStrip({ animate = true } = {}) {
-    if (!isStripOpen) return;
-    setStripOpen(false, { animate });
+  function closeColorBar({ animate = true } = {}) {
+    if (!isColorBarOpen) return;
+    setColorBarOpen(false, { animate });
   }
 
-  function toggleStrip() {
+  function toggleColorBar() {
     if (isOpen || !mobile.matches) return;
-    setStripOpen(!isStripOpen);
+    setColorBarOpen(!isColorBarOpen);
   }
 
-  fab.addEventListener('click', toggleStrip);
+  colorBtn.addEventListener('click', toggleColorBar);
+  colorBar.querySelector('[data-buy-color-close]')?.addEventListener('click', () => {
+    closeColorBar();
+    colorBtn.focus({ preventScroll: true });
+  });
 
-  // کلیک بیرون از فلش و نوار رنگ، نوار را می‌بندد
+  // کلیک بیرون از دکمهٔ رنگ و نوار بالا، نوار را می‌بندد
   document.addEventListener('click', (event) => {
-    if (!isStripOpen) return;
-    if (event.target.closest('.buy-color-fab, .buy-color-strip')) return;
-    closeStrip();
+    if (!isColorBarOpen) return;
+    if (event.target.closest('.buy-bar-color, .buy-color-bar')) return;
+    closeColorBar();
   }, true);
 
   // ——— رویدادهای شیت ———
@@ -294,10 +297,10 @@
       close();
       return;
     }
-    if (event.key === 'Escape' && isStripOpen) {
+    if (event.key === 'Escape' && isColorBarOpen) {
       event.preventDefault();
-      closeStrip();
-      fab.focus({ preventScroll: true });
+      closeColorBar();
+      colorBtn.focus({ preventScroll: true });
       return;
     }
     if (event.key !== 'Tab' || !isOpen) return;
@@ -319,7 +322,7 @@
   // «خرید و افزودن به سبد»: کشوی سبد باز می‌شود و قفل صفحه را در اختیار می‌گیرد؛
   // شیت فقط بصری بسته می‌شود (setOpenState قفل را نگه می‌دارد چون cart-open فعال است)
   window.addEventListener('sakaw:add-to-cart', () => {
-    closeStrip({ animate: false });
+    closeColorBar({ animate: false });
     if (isOpen) close({ restoreFocus: false });
   });
 
@@ -332,7 +335,7 @@
     }
     buyBox.removeAttribute('role');
     buyBox.removeAttribute('aria-modal');
-    closeStrip({ animate: false });
+    closeColorBar({ animate: false });
     if (isOpen) {
       // شیت فقط موبایل است؛ با تغییر عرض صفحه بدون انیمیشن بسته می‌شود
       generation += 1;
@@ -348,10 +351,10 @@
   else mobile.addListener(syncBreakpoint);
   syncBreakpoint();
 
-  // ورود ملایم نوار و آیکون فلش هنگام بارگذاری صفحه
+  // ورود ملایم نوار خرید هنگام بارگذاری صفحه
   if (hasGSAP && !reduceMotion && mobile.matches) {
-    gsap.fromTo([bar, fab], { y: 18, opacity: 0 }, {
-      y: 0, opacity: 1, duration: 0.5, delay: 0.15, stagger: 0.07, ease: 'power3.out', clearProps: 'opacity,transform',
+    gsap.fromTo(bar, { y: 18, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 0.5, delay: 0.15, ease: 'power3.out', clearProps: 'opacity,transform',
     });
   }
 })();
