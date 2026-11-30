@@ -793,9 +793,11 @@ html.quick-buy-open .page { filter: blur(7px); }
     position: fixed;
     z-index: 68;
     inset-inline: 10px;
-    bottom: max(10px, env(safe-area-inset-bottom));
+    /* Keep the sheet above the fixed mobile navbar instead of covering it. */
+    bottom: calc(70px + env(safe-area-inset-bottom));
     margin: 0;
-    max-height: calc(100svh - 20px - env(safe-area-inset-bottom));
+    /* The available height is the viewport area above the navbar and its safe area. */
+    max-height: calc(100svh - 80px - env(safe-area-inset-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
     border-radius: 20px;
