@@ -861,25 +861,28 @@ html.quick-buy-open .page { filter: blur(7px); }
   .buy-bar-cart:active { transform: scale(.97); filter: brightness(.96); }
   .buy-bar-cart:focus-visible { outline: 2px solid var(--orange-light); outline-offset: 3px; }
 
-  /* — نوار بالای رنگ: با کلیک روی رنگ انتخابی در نوار خرید از بالای صفحه باز می‌شود —
-     (Sheet از بالا به سبک shadcn/ui، انیمیشن باز/بسته شدن با GSAP در ui/buy-sheet.js) */
+  /* — نوار بالای رنگ: دقیقاً بالای نوار خرید (باکس قیمت + دکمهٔ سبد خرید) باز می‌شود —
+     با کلیک روی دکمهٔ رنگ در نوار خرید باز/بسته می‌شود و با اسکرول صفحه مخفی می‌گردد
+     (الگوی Popover/Sheet از پایین به سبک shadcn/ui، انیمیشن با GSAP در ui/buy-sheet.js) */
   body.product-page.buy-sheet-js .buy-color-bar {
     display: block;
     position: fixed;
-    top: 0;
-    inset-inline: 0;
+    /* بالای نوار خرید: ۷۰px نوبار + ۶۴px نوار خرید + ۸px فاصله */
+    bottom: calc(142px + env(safe-area-inset-bottom));
+    inset-inline: 10px;
     z-index: 66;
-    padding: calc(10px + env(safe-area-inset-top)) 12px 12px;
-    border-bottom: 1px solid var(--cart-border);
-    border-radius: 0 0 18px 18px;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--cart-border);
+    border-radius: 16px;
     direction: rtl;
     background: #111726f2;
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 22px 44px #05081099;
+    box-shadow: 0 -14px 34px #05081099, 0 14px 34px #05081066;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-12px);
+    transform: translateY(12px) scale(.98);
+    transform-origin: bottom center;
     pointer-events: none;
   }
   body.product-page.buy-colors-open .buy-color-bar {
@@ -954,7 +957,7 @@ html.quick-buy-open .page { filter: blur(7px); }
   .buy-color-chip-dot svg { width: 11px; height: 11px; stroke-width: 2.8; opacity: 0; transform: scale(.55); transition: opacity .15s ease, transform .15s ease; }
   .buy-color-chip[aria-pressed="true"] .buy-color-chip-dot svg { opacity: 1; transform: scale(1); }
 
-  /* هنگام باز بودن شیت خرید یا کشوی سبد، نوار خرید و نوار بالای رنگ پنهان می‌شوند */
+  /* هنگام باز بودن شیت خرید یا کشوی سبد، نوار خرید و نوار انتخاب رنگ پنهان می‌شوند */
   html.buy-sheet-open .buy-bar,
   html.cart-open .buy-bar,
   html.quick-buy-open .buy-bar {
@@ -966,8 +969,9 @@ html.quick-buy-open .page { filter: blur(7px); }
   html.cart-open .buy-color-bar,
   html.quick-buy-open .buy-color-bar {
     opacity: 0;
-    transform: translateY(-12px);
+    transform: translateY(10px) scale(.98);
     pointer-events: none;
+    visibility: hidden;
   }
 
   /* — باکس خرید: در حالت عادی مخفی؛ هنگام باز شدن به‌صورت شیت پایین صفحه نمایش داده می‌شود — */
