@@ -531,7 +531,7 @@ button.cart-fab:active { filter: brightness(.96); }
     bottom: 0;
     z-index: 60;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: stretch;
     padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
     background: #111726eb;

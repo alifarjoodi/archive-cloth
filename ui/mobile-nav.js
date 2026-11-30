@@ -1,10 +1,16 @@
 /* نوار ناوبری پایین صفحه در نسخهٔ موبایل (mobile navbar)
-   در دسکتاپ پنهان است و در موبایل (<= 739px) دسترسی سریع به خانه، فیلترها، جستجو، علاقه‌مندی و سبد خرید می‌دهد. */
+   در دسکتاپ پنهان است و در موبایل (<= 739px) دسترسی سریع به خانه، جستجو، علاقه‌مندی و سبد خرید می‌دهد. */
 (() => {
   'use strict';
 
   const isArchive = Boolean(document.getElementById('products'));
-  const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const icons = {
+    home: '<path d="m3 10 9-7 9 7"/><path d="M5 9v10a2 2 0 0 0 2 2h3v-6h4v6h3a2 2 0 0 0 2-2V9"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/>',
+    heart: '<path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.5a5.4 5.4 0 0 0 0-7.6Z"/>',
+    bag: '<path d="M5 8h14l1 11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>',
+  };
+  const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
 
   const homeItem = isArchive
     ? `<button class="mobile-nav-item is-active" type="button" data-nav="home" aria-current="page">
@@ -14,16 +20,6 @@
     : `<a class="mobile-nav-item" href="index.html" data-nav="home">
         <span class="mobile-nav-icon">${icon('home')}</span>
         <span class="mobile-nav-label">خانه</span>
-      </a>`;
-
-  const filtersItem = isArchive
-    ? `<button class="mobile-nav-item" type="button" data-nav="filters" aria-controls="filters" aria-expanded="false">
-        <span class="mobile-nav-icon">${icon('filter')}</span>
-        <span class="mobile-nav-label">فیلترها</span>
-      </button>`
-    : `<a class="mobile-nav-item" href="index.html?filters=open#catalog" data-nav="filters">
-        <span class="mobile-nav-icon">${icon('filter')}</span>
-        <span class="mobile-nav-label">فیلترها</span>
       </a>`;
 
   const searchItem = isArchive
@@ -54,7 +50,6 @@
   document.body.insertAdjacentHTML('beforeend', `
     <nav class="mobile-navbar" aria-label="ناوبری پایین موبایل">
       ${homeItem}
-      ${filtersItem}
       ${searchItem}
       ${favoritesItem}
       ${cartItem}
@@ -62,7 +57,6 @@
 
   const nav = document.querySelector('.mobile-navbar');
   const homeBtn = nav.querySelector('[data-nav="home"]');
-  const filtersBtn = nav.querySelector('[data-nav="filters"]');
   const favoritesBtn = nav.querySelector('[data-nav="favorites"]');
 
   if (isArchive) {
@@ -72,27 +66,23 @@
       window.dispatchEvent(new CustomEvent('sakaw:nav-action', { detail: { action: btn.dataset.nav } }));
     });
 
-    const syncState = (filtersOpen, favoriteMode) => {
-      const homeActive = !favoriteMode && !filtersOpen;
+    const syncState = (favoriteMode) => {
+      const homeActive = !favoriteMode;
       homeBtn.classList.toggle('is-active', homeActive);
       if (homeActive) homeBtn.setAttribute('aria-current', 'page');
       else homeBtn.removeAttribute('aria-current');
-
-      filtersBtn.classList.toggle('is-active', Boolean(filtersOpen));
-      filtersBtn.setAttribute('aria-expanded', String(Boolean(filtersOpen)));
 
       favoritesBtn.classList.toggle('is-active', Boolean(favoriteMode));
       favoritesBtn.setAttribute('aria-pressed', String(Boolean(favoriteMode)));
     };
 
     window.addEventListener('sakaw:ui-sync', (event) => {
-      const { filtersOpen = false, favoriteMode = false } = event.detail || {};
-      syncState(filtersOpen, favoriteMode);
+      const { favoriteMode = false } = event.detail || {};
+      syncState(favoriteMode);
     });
 
     // همگام‌سازی اولیه در صورتی که app.js قبل از این اسکریپت اجرا شده باشد
-    const filtersEl = document.getElementById('filters');
     const favEl = document.getElementById('favorites-only');
-    syncState(filtersEl ? !filtersEl.hidden : false, favEl?.getAttribute('aria-pressed') === 'true');
+    syncState(favEl?.getAttribute('aria-pressed') === 'true');
   }
 })();
