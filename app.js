@@ -27,10 +27,17 @@ try {
   if (Array.isArray(saved)) favorites = new Set(saved);
 } catch { /* Favorites still work for this visit if storage is unavailable. */ }
 
+function emitUiSync() {
+  window.dispatchEvent(new CustomEvent('sakaw:ui-sync', {
+    detail: { filtersOpen: !filters.hidden, favoriteMode },
+  }));
+}
+
 function showFilters(open) {
   filters.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
   $('categories-shortcut').setAttribute('aria-expanded', String(open));
+  emitUiSync();
 }
 showFilters(desktop.matches);
 desktop.addEventListener('change', ({ matches }) => showFilters(matches));
@@ -68,6 +75,7 @@ function card(item) {
         </div>
       </div>
     </a>
+    <button class="card-quick-buy" type="button" data-quick-buy="${item.id}" aria-label="خرید سریع ${item.title}">${icon('bag')} <span>انتخاب و خرید</span></button>
     <button class="favorite" type="button" data-item="${item.id}" aria-label="علاقه‌مندی: ${item.title}" aria-pressed="${saved}">${icon('heart')}</button>
   </article>`;
 }
@@ -95,12 +103,18 @@ function render() {
 function setFavoriteMode(enabled) {
   favoriteMode = enabled;
   $('favorites-only').setAttribute('aria-pressed', String(enabled));
+  emitUiSync();
 }
 $('favorites-only').addEventListener('click', () => {
   setFavoriteMode(!favoriteMode);
   render();
 });
 products.addEventListener('click', (event) => {
+  const quickBuyBtn = event.target.closest('button[data-quick-buy]');
+  if (quickBuyBtn) {
+    window.dispatchEvent(new CustomEvent('sakaw:quick-buy', { detail: { id: quickBuyBtn.dataset.quickBuy, trigger: quickBuyBtn } }));
+    return;
+  }
   const button = event.target.closest('button[data-item]');
   if (!button) return;
   const id = button.dataset.item;
@@ -198,6 +212,44 @@ function setView(list) {
 $('list-view').addEventListener('click', () => setView(true));
 $('grid-view').addEventListener('click', () => setView(false));
 
+// هماهنگی با نوار ناوبری پایین موبایل
+window.addEventListener('sakaw:nav-action', (event) => {
+  const action = event.detail?.action;
+  if (action === 'home') {
+    if (favoriteMode) {
+      setFavoriteMode(false);
+      render();
+    }
+    if (!desktop.matches && !filters.hidden) showFilters(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (action === 'filters') {
+    const nextOpen = filters.hidden;
+    showFilters(nextOpen);
+    if (nextOpen) {
+      const categories = filters.querySelector('details');
+      if (categories) categories.open = true;
+      $('catalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  } else if (action === 'search') {
+    search.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    search.focus({ preventScroll: true });
+  } else if (action === 'favorites') {
+    setFavoriteMode(!favoriteMode);
+    render();
+    $('catalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+});
+
+// پشتیبانی از پارامترهای آدرس (هدایت از صفحهٔ محصول به فیلترها/جستجو/علاقه‌مندی)
+const params = new URLSearchParams(location.search);
+if (params.get('favorites') === '1') setFavoriteMode(true);
+if (params.get('filters') === 'open') showFilters(true);
+
 query = searchTerms();
 syncPrice();
 render();
+emitUiSync();
+
+if (params.get('search') === '1') {
+  requestAnimationFrame(() => search.focus());
+}
