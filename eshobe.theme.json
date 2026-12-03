@@ -1,0 +1,20 @@
+{
+  "$schema": "https://eshobe.ir/schemas/theme.v1.json",
+  "contractVersion": 1,
+  "slug": "archive-cloth",
+  "name": "SAKAW Archive Cloth",
+  "version": "1.0.0",
+  "description": "RTL Persian fashion & apparel archive storefront connected to Bizamiz (Eshobe) CMS",
+  "siteTypes": ["store", "ecommerce"],
+  "defaultLocale": "fa",
+  "locales": ["fa"],
+  "proxiesApi": true,
+  "build": {
+    "installCommand": "npm install --omit=dev",
+    "buildCommand": "",
+    "startCommand": "npm start",
+    "port": 3000,
+    "healthCheckPath": "/api/health",
+    "revalidatePath": "/api/revalidate"
+  }
+}
